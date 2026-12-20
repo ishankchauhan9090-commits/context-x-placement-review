@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f0e9">
+    <meta name="description" content="Check placement eligibility using drive rules and student documents.">
+    <title>Context X — Placement review</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css?v=10">
+    <script src="/vendor/tesseract/tesseract.min.js"></script>
+    <script type="module" src="/app.js?v=10"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#case" data-view="case" aria-label="Context X placement review">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-copy"><strong>CONTEXT <b>X</b></strong><small>Placement office</small></span>
+      </a>
+      <nav class="topnav" aria-label="Workspace">
+        <a href="#case" data-view="case" aria-current="page">New review</a>
+        <a href="#batch" data-view="batch">Review a list</a>
+        <a id="details-nav" href="#evidence" data-view="evidence" hidden>How we decided</a>
+      </nav>
+      <div class="header-actions">
+        <button id="load-demo" class="topbar-demo" type="button">See an example</button>
+        <div class="runtime-status"><span class="status-light"></span><span id="runtime-status">Ready</span></div>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="screen-view" data-screen="case">
+        <div class="view-intro review-intro">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-rule"></span> PLACEMENT OFFICE</p>
+            <h1>Eligibility review</h1>
+            <p class="lede">Check a student against a placement drive.</p>
+          </div>
+        </div>
+
+        <select id="case-select" class="sr-only" aria-label="Sample case"><option value="">New placement review</option></select>
+        <span id="case-note" class="sr-only">New placement review</span>
+
+        <div id="case-layout" class="case-layout">
+          <section class="packet-panel">
+            <div class="panel-heading">
+              <span class="panel-step" aria-hidden="true"></span>
+              <div><h2>Review details</h2><p>Enter the student and the company or role.</p></div>
+            </div>
+            <div class="field-grid">
+              <div class="form-field">
+                <label for="student-name">Student name</label>
+                <input id="student-name" type="text" autocomplete="name" placeholder="Full name">
+              </div>
+              <div class="form-field">
+                <label for="drive-name">Company or role</label>
+                <input id="drive-name" type="text" placeholder="Company and job title">
+              </div>
+            </div>
+
+            <div class="panel-heading document-heading">
+              <span class="panel-step" aria-hidden="true"></span>
+              <div><h2>Documents</h2><p>Add the company requirements, transcript, and other student documents.</p></div>
+            </div>
+            <div id="upload-drop" class="upload-drop" aria-label="Drop placement documents here">
+              <input id="upload-files" class="upload-input" type="file" accept=".pdf,.txt,.md,.json,.docx,application/pdf,text/plain,text/markdown,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
+              <span class="upload-mark" aria-hidden="true">↥</span>
+              <div class="upload-copy"><strong>Select documents or drop them here</strong><span>PDF, Word, or text files</span></div>
+              <button id="choose-files" class="upload-action" type="button">Browse files</button>
+            </div>
+            <div id="uploaded-files" class="uploaded-files" hidden></div>
+            <div id="uploaded-preview" class="upload-preview" hidden></div>
+            <p id="upload-status" class="upload-status">Files are sent for this check and aren’t saved by the app.</p>
+            <span id="document-count" class="sr-only">0 documents</span>
+            <textarea id="documents-json" class="sr-only" aria-hidden="true" tabindex="-1"></textarea>
+
+            <div class="packet-actions">
+              <button id="run-case" class="button button-primary" type="button" disabled><span>Review eligibility</span><span aria-hidden="true">↗</span></button>
+              <button id="reset-case" class="button button-text" type="button">Clear form</button>
+            </div>
+          </section>
+
+          <section class="decision-card" id="decision-card" aria-live="polite" hidden>
+            <div class="decision-topline">
+              <div class="section-label"><span>RESULT</span></div>
+              <span id="decision-badge" class="decision-badge badge-idle">Awaiting case</span>
+            </div>
+            <p id="decision-id" class="case-ref"></p>
+            <h2 id="decision-title">Decision</h2>
+            <p id="decision-summary" class="decision-summary"></p>
+            <div id="decision-chart" class="decision-chart" hidden></div>
+            <section id="follow-up-panel" class="follow-up-panel" hidden>
+              <h3 id="follow-up-title">What needs attention</h3>
+              <p id="follow-up-intro"></p>
+              <ul id="follow-up-list"></ul>
+            </section>
+            <div class="citation-area">
+              <div>
+                <span class="small-label">KEY DOCUMENTS</span>
+                <div id="citation-list" class="citation-list"><span class="empty-citations">No records selected yet</span></div>
+              </div>
+            </div>
+            <button id="download-report" class="report-button" type="button">Download student report <span aria-hidden="true">↓</span></button>
+            <a class="next-link" href="#evidence" data-view="evidence">See how we reached this result <span>→</span></a>
+          </section>
+        </div>
+      </section>
+
+      <section class="screen-view" data-screen="batch" hidden>
+        <div class="view-intro review-intro">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-rule"></span> PLACEMENT OFFICE</p>
+            <h1>Review a student list</h1>
+            <p class="lede">Check several students against one placement drive.</p>
+          </div>
+        </div>
+        <div class="batch-layout">
+          <section class="packet-panel batch-form">
+            <div class="panel-heading"><div><h2>Drive details</h2><p>Use the same company and requirements for everyone.</p></div></div>
+            <div class="form-field batch-drive-field">
+              <label for="batch-drive">Company or role</label>
+              <input id="batch-drive" type="text" placeholder="Company and job title">
+            </div>
+            <div class="form-field batch-roster-field">
+              <label for="batch-students">Student names</label>
+              <textarea id="batch-students" rows="5" placeholder="One name per line"></textarea>
+              <div class="batch-roster-actions">
+                <button id="choose-roster-file" class="file-link-button" type="button">Or add a CSV list</button>
+                <button id="download-roster-template" class="file-link-button" type="button">Download example list</button>
+                <input id="batch-roster-file" class="upload-input" type="file" accept=".csv,text/csv">
+              </div>
+            </div>
+            <div class="panel-heading document-heading"><div><h2>Placement documents</h2><p>Add the company requirements and student records for this drive.</p></div></div>
+            <div id="batch-upload-drop" class="upload-drop" aria-label="Drop shared placement documents here">
+              <input id="batch-files" class="upload-input" type="file" accept=".pdf,.txt,.md,.json,.docx,application/pdf,text/plain,text/markdown,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
+              <span class="upload-mark" aria-hidden="true">↥</span>
+              <div class="upload-copy"><strong>Select documents or drop them here</strong><span>PDF, Word, or text files</span></div>
+              <button id="choose-batch-files" class="upload-action" type="button">Browse files</button>
+            </div>
+            <div id="batch-uploaded-files" class="uploaded-files" hidden></div>
+            <div id="batch-upload-preview" class="upload-preview" hidden></div>
+            <p id="batch-upload-status" class="upload-status">Each student’s name should appear in their records so the files can be matched.</p>
+            <div class="packet-actions"><button id="run-batch" class="button button-primary" type="button" disabled><span>Review students</span><span aria-hidden="true">↗</span></button></div>
+          </section>
+
+          <section id="batch-results-panel" class="batch-results" hidden>
+            <div class="batch-results-heading">
+              <div><span class="small-label">DRIVE RESULTS</span><h2 id="batch-results-title">Student results</h2><p id="batch-results-count"></p></div>
+              <button id="download-batch-csv" class="report-button" type="button">Download results <span aria-hidden="true">↓</span></button>
+            </div>
+            <div class="batch-table-wrap"><table class="batch-table"><thead><tr><th>STUDENT</th><th>RESULT</th><th>CHECKS</th><th></th></tr></thead><tbody id="batch-results-body"></tbody></table></div>
+            <div id="batch-detail" class="batch-detail" hidden></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="screen-view" data-screen="evidence" hidden>
+        <div class="view-intro compact-intro">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-rule"></span> DECISION DETAILS</p>
+            <h1>How we decided</h1>
+            <p class="lede">See the drive requirements and the documents used for this result.</p>
+          </div>
+          <div class="intro-side"><span class="index-number">02 / 04</span><span class="intro-caption">TRACE THE DECISION</span></div>
+        </div>
+
+        <section class="proof-section">
+          <div class="section-heading">
+            <div><div class="section-label"><span>DRIVE REQUIREMENTS</span></div><h2>What the company asked for</h2></div>
+            <span id="proof-count" class="small-status">No checks yet</span>
+          </div>
+          <div id="requirement-list" class="requirement-list"><div class="empty-state">Requirements will appear after a review.</div></div>
+        </section>
+
+        <section class="ledger-section">
+          <div class="section-heading">
+            <div><div class="section-label"><span>STUDENT DOCUMENTS</span></div><h2>What the documents show</h2></div>
+            <div class="legend"><span><i class="legend-dot selected-dot"></i>Used for result</span><span><i class="legend-dot ignored-dot"></i>Not needed</span></div>
+          </div>
+          <div id="record-list" class="record-list"><div class="empty-state">Documents will appear after a review.</div></div>
+        </section>
+      </section>
+
+      <section class="screen-view" data-screen="scenario" hidden>
+        <div class="view-intro compact-intro">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-rule"></span> COUNTERFACTUAL REVIEW</p>
+            <h1>Move one fact.<br><em>Watch the call change.</em></h1>
+            <p class="lede">A controlled “what if” tests how close the current case is to its policy line.</p>
+          </div>
+          <div class="intro-side"><span class="index-number">03 / 04</span><span class="intro-caption">ONE FACT · ONE RERUN</span></div>
+        </div>
+
+        <div class="scenario-layout">
+          <section class="scenario-note-panel">
+            <div class="section-label"><span>A</span><span>THE TEST</span></div>
+            <h2>Change a value.<br><em>Keep the rest.</em></h2>
+            <p>For supported CGPA cases, Context X moves the cited value just across the policy threshold, then evaluates the packet again.</p>
+            <div class="scenario-guard"><span>↳</span><p>The original case is left untouched. The changed fact is named in the result.</p></div>
+          </section>
+          <section class="scenario-card">
+            <div class="scenario-card-head"><span class="small-label">CASE COMPARISON</span><span class="scenario-stamp">SAME PACKET / ONE EDIT</span></div>
+            <div class="scenario-route">
+              <div class="scenario-point"><span class="scenario-label">CURRENT CALL</span><strong id="scenario-before">—</strong><small id="scenario-before-evidence">Run a case first</small></div>
+              <span class="scenario-arrow" aria-hidden="true">→</span>
+              <div class="scenario-point scenario-after"><span class="scenario-label">AFTER CHANGE</span><strong id="scenario-after">Ready</strong><small id="scenario-after-evidence">No facts changed yet</small></div>
+            </div>
+            <button id="run-counterfactual" class="button button-primary scenario-button" type="button" disabled><span>Run one-fact test</span><span aria-hidden="true">↗</span></button>
+            <p id="scenario-note" class="scenario-status">Run a case first. The test will appear here.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="screen-view" data-screen="judge" hidden>
+        <div class="view-intro compact-intro">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-rule"></span> LOCAL VALIDATION</p>
+            <h1>Score the proof,<br><em>not the guess.</em></h1>
+            <p class="lede">Run the published scoring formula against the public example and our rule-based regression cases.</p>
+          </div>
+          <div class="intro-side"><span class="index-number">04 / 04</span><span class="intro-caption">REPEATABLE CHECKS</span></div>
+        </div>
+
+        <section class="judge-section">
+          <div class="judge-heading">
+            <div><div class="section-label"><span>A</span><span>BENCHMARK</span></div><h2>How does this build hold up?</h2></div>
+            <button id="run-benchmark" class="button button-primary" type="button"><span>Run local suite</span><span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="bench-summary">
+            <div class="bench-score"><strong id="bench-total">—</strong><span>average score</span></div>
+            <div class="bench-progress-wrap"><div class="bench-progress"><div id="bench-progress-bar"></div></div><p id="bench-count" class="bench-count">Not run yet</p></div>
+            <span class="bench-note">Official formula<br>40 decision · 60 evidence</span>
+          </div>
+          <div class="bench-table-wrap">
+            <table class="bench-table"><thead><tr><th>CASE</th><th>EXPECTED</th><th>RETURNED</th><th>PROOF</th><th>SCORE</th></tr></thead><tbody id="bench-results"><tr><td colspan="5" class="empty-cell">Run the local suite to inspect the cases.</td></tr></tbody></table>
+          </div>
+          <p class="judge-footnote">Private qualifying and live cases are not published in advance. These fixtures cover the rules Klymb has shared.</p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span><strong>CONTEXT X</strong> <i>·</i> Placement review</span><span>Files aren’t saved by the app</span><a href="https://www.klymb.ai/hackathons/klymb-vibe-code" target="_blank" rel="noreferrer">About the challenge ↗</a></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
