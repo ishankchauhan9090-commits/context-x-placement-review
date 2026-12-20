@@ -6,7 +6,7 @@
   "description": "Evidence-first Context War decision engine and judge-ready API.",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --check public/app.js && node --test"
   },
   "engines": {
     "node": ">=22"

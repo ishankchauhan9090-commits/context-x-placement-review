@@ -804,7 +804,7 @@ function renderBatchResults() {
   elements["batch-results-body"].innerHTML = batchResults.map((item, index) => {
     const decision = item.result?.decision || "failed";
     const display = decision === "failed" ? "Check failed" : labelDecision(decision);
-    return "<tr><td><strong>" + escapeHtml(item.student) + "</strong></td><td><span class=\"batch-pill batch-" + decision + "\">" + display + "</span></td><td>" + escapeHtml(batchSummary(item)) + "</td><td><button type=\"button\" class=\"batch-view\" data-batch-index=\"" + index + "">View</button></td></tr>";
+    return "<tr><td><strong>" + escapeHtml(item.student) + "</strong></td><td><span class=\"batch-pill batch-" + decision + "\">" + display + "</span></td><td>" + escapeHtml(batchSummary(item)) + "</td><td><button type=\"button\" class=\"batch-view\" data-batch-index=\"" + index + "\">View</button></td></tr>";
   }).join("");
 }
 
@@ -823,7 +823,7 @@ function showBatchDetail(index) {
   const counts = requirementCounts(requirements);
   const bars = "<div class=\"chart-track\" role=\"img\" aria-label=\"" + counts.met + " met, " + counts.failed + " not met, " + counts.needs + " need a check\"><span class=\"chart-met\" style=\"width:" + (counts.met / Math.max(1, requirements.length) * 100) + "%\"></span><span class=\"chart-failed\" style=\"width:" + (counts.failed / Math.max(1, requirements.length) * 100) + "%\"></span><span class=\"chart-needs\" style=\"width:" + (counts.needs / Math.max(1, requirements.length) * 100) + "%\"></span></div>";
   const next = requirements.filter((requirement) => requirement.status !== "met");
-  detail.innerHTML = "<div class=\"batch-detail-head\"><div><span class=\"small-label\">STUDENT REVIEW</span><h3>" + escapeHtml(item.student) + "</h3><p>" + escapeHtml(labelDecision(result.decision)) + " · " + counts.met + " of " + requirements.length + " checks met</p></div><button class=\"report-button\" type=\"button\" data-batch-report=\"" + index + "">Download student report ↓</button></div>" + bars +
+  detail.innerHTML = "<div class=\"batch-detail-head\"><div><span class=\"small-label\">STUDENT REVIEW</span><h3>" + escapeHtml(item.student) + "</h3><p>" + escapeHtml(labelDecision(result.decision)) + " · " + counts.met + " of " + requirements.length + " checks met</p></div><button class=\"report-button\" type=\"button\" data-batch-report=\"" + index + "\">Download student report ↓</button></div>" + bars +
     "<div class=\"chart-legend\"><span><i class=\"chart-met\"></i>Met <b>" + counts.met + "</b></span><span><i class=\"chart-failed\"></i>Not met <b>" + counts.failed + "</b></span><span><i class=\"chart-needs\"></i>Needs a check <b>" + counts.needs + "</b></span></div>" +
     (next.length ? "<h4>What needs attention</h4><ul>" + next.map((requirement) => "<li><strong>" + escapeHtml(requirement.label) + "</strong><span>" + escapeHtml(followUpFor(requirement)) + "</span></li>").join("") + "</ul>" : "<p>All checked requirements are met.</p>") +
     "<details><summary>Show placement checks</summary><ul class=\"batch-check-list\">" + requirements.map((requirement) => "<li><strong>" + escapeHtml(requirement.label) + " · " + (requirement.status === "met" ? "Met" : requirement.status === "failed" ? "Not met" : "Needs checking") + "</strong><span>" + escapeHtml(requirement.detail || "") + "</span></li>").join("") + "</ul></details>";
